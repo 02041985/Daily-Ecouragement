@@ -511,6 +511,7 @@ function tiktokFeed(handle){
   return `<div class="ttwrap"><blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${esc(handle)}" data-unique-id="${esc(handle)}" data-embed-type="creator" style="max-width:780px;min-width:288px;margin:0 auto"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@${esc(handle)}">@${esc(handle)} on TikTok</a></section></blockquote></div>`;
 }
 const FB_LOGO = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
+const fbVideo = u => /facebook\.com\/(?:[^/?#]+\/videos\/(?:[^/?#]+\/)?\d+|watch\/?\?v=\d+|reel\/\d+)|fb\.watch\//.test(String(u||''));
 const fbEmbeddable = u => /facebook\.com\//.test(u||'') && !/facebook\.com\/share\//.test(u||'');
 function facebookFeed(url, h=700){
   if (!fbEmbeddable(url)) return '';
@@ -865,7 +866,7 @@ function adminForm(t){
   if (t==='article') h += `<div class="field"><label>Summary</label><input class="input" name="desc"></div><div class="field"><label>Article text</label><textarea class="input" name="body" style="min-height:200px" required></textarea></div>`;
   if (['sermon','short','audio','photo'].includes(t)) h += `<div class="field"><label>${t==='photo'?'Photos — select as many as you like':t==='audio'?'Audio file (MP3, M4A…) — up to 50 MB':'Video file (MP4) — up to 50 MB'}</label><input class="input" type="file" name="file" accept="${t==='photo'?'image/*':t==='audio'?'audio/*':'video/*'}" ${t==='photo'?'required multiple':''}>${t==='photo'?'<span class="tiny muted">Tip: on a phone tap and choose several photos from your gallery; on a computer hold Ctrl (or ⌘ on Mac) to pick many, or drag a whole selection. Big photos are resized automatically.</span>':''}<div class="progress" hidden><i></i></div><div class="small muted upstatus"></div></div>`;
   if (['sermon','short'].includes(t)) h += `<div class="field"><label>Thumbnail image (optional)</label><input class="input" type="file" name="poster" accept="image/*"></div>`;
-  if (['sermon','short','audio'].includes(t)) h += f('link','Or a link (YouTube, TikTok, Facebook, podcast…) — YouTube and TikTok videos play inside the app','url','https://');
+  if (['sermon','short','audio'].includes(t)) h += f('link','Or a link (YouTube, TikTok, Facebook, podcast…) — YouTube, TikTok and Facebook videos play inside the app','url','https://');
   return h;
 }
 V.admin = () => {
@@ -972,11 +973,13 @@ function openItem(x){
   if (x.type==='audio') { playAudio(x); return; }
   const vert = x.type==='short';
   const src = mediaUrl(x);
-  const ttid = !src && tiktokId(x.link), ytid = !src && youtubeId(x.link);
-  const player = ttid ? `<div style="background:#000;padding:12px 0"><div class="embedtt"><iframe src="https://www.tiktok.com/embed/v2/${ttid}" allow="encrypted-media; fullscreen" allowfullscreen></iframe></div></div>`
+  const ttid = !src && tiktokId(x.link), ytid = !src && youtubeId(x.link), fbv = !src && fbVideo(x.link);
+  const player = fbv ? `<div class="${vert?'embedtt':'embed169'}" style="${vert?'':'background:#000'}"><iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(x.link)}&show_text=false&autoplay=true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen scrolling="no"></iframe></div>`
+    : ttid ? `<div style="background:#000;padding:12px 0"><div class="embedtt"><iframe src="https://www.tiktok.com/embed/v2/${ttid}" allow="encrypted-media; fullscreen" allowfullscreen></iframe></div></div>`
     : ytid ? `<div class="embed169"><iframe src="https://www.youtube.com/embed/${ytid}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
     : src ? `<div class="${vert?'vert':''}" style="background:#000"><video src="${src}" ${x.posterUrl?`poster="${esc(x.posterUrl)}"`:''} controls playsinline autoplay></video></div>`
     : `<div class="thumb" style="aspect-ratio:${vert?'9/12':'16/9'}"><img src="${thumbOf(x, vert?'tall':'')}" alt=""><div style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px"><div><div class="play" style="position:static;transform:none;margin:0 auto 12px">${ic('play')}</div>${x.link?`<a class="btn gold" href="${esc(x.link)}" target="_blank" rel="noopener">Watch now ${ic('ext')}</a>`:`<div class="small" style="background:rgba(0,0,0,.35);padding:8px 14px;border-radius:10px">${x.sample?'Sample video — the church can upload the real recording from Admin':'Video coming soon'}</div>`}</div></div></div>`;
+  if (fbv || ttid || ytid || src) { openModal(player, vert?'':'wide'); return; }
   openModal(`${player}<div class="pad" style="padding:22px 26px 28px">${x.series?`<span class="tag">${esc(x.series)}</span>`:''}<h2 style="margin:8px 0 4px">${esc(x.title)}</h2><div class="small muted">${esc(x.speaker||'')}${x.date?' · '+fmtDate(x.date):''}${x.duration?' · '+esc(x.duration):''}</div>
     ${x.scripture?`<div style="margin-top:10px;color:var(--gold);font-weight:600" class="small">${esc(x.scripture)}</div>`:''}${x.desc?`<p style="color:var(--ink2)">${esc(x.desc)}</p>`:''}
     <div class="row wrap" style="margin-top:10px">${src && x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">Open link ${ic('ext')}</a>`:''}<button class="btn sm" data-act="copy" data-text="${esc(x.title+' — '+(x.speaker||'')+(x.link?' '+x.link:''))}">${ic('share')}Copy to share</button></div></div>`, vert?'':'wide');
