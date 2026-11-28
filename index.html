@@ -230,7 +230,7 @@ textarea.input{min-height:110px;resize:vertical}
 .modal{position:fixed;inset:0;z-index:100;background:rgba(15,18,36,.62);display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .15s}
 .modal .box{background:#fff;border-radius:20px;max-width:820px;width:100%;max-height:92vh;overflow:auto;position:relative}
 .modal .box.wide{max-width:1000px}
-.modal .box.fbbox{width:auto;max-width:100%;background:#000;overflow:hidden}.modal .box.fbbox iframe{display:block;border:0;margin:0 auto}
+.modal .box.fbbox{width:auto;max-width:100%;background:#000;overflow:hidden}.fbstage{position:relative;overflow:hidden;background:#000;margin:0 auto;max-width:100%}.fbstage .fb-video,.fbstage .fb-video span,.fbstage iframe{max-width:100%}.fbend{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#000}.fbend[hidden]{display:none}.fbend img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}.fbend .btn{position:relative;z-index:1}.modal .box.fbbox iframe{display:block;border:0;margin:0 auto}
 .modal .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .modal .x svg{width:16px;height:16px}
 .modal video{width:100%;display:block;background:#000;max-height:70vh}
@@ -962,6 +962,35 @@ function closeModal(){ const h = document.getElementById('modalHost'); if (h.inn
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); if (S._lb!=null && (e.key==='ArrowRight'||e.key==='ArrowLeft')) showPhoto(S._lb + (e.key==='ArrowRight'?1:-1)); });
 
 function findItem(id){ return allItems().find(x=>x.id===id); }
+// Facebook video player: loads Facebook's SDK so we know when the video ends,
+// then covers Facebook's "More in Video" end screen with our own cover + replay button.
+let _fbSdk = null;
+function fbSdk(){
+  if (window.FB) return Promise.resolve(window.FB);
+  if (_fbSdk) return _fbSdk;
+  _fbSdk = new Promise((resolve, reject) => {
+    window.fbAsyncInit = () => { FB.init({ xfbml:false, version:'v19.0' }); FB.Event.subscribe('xfbml.ready', fbReady); resolve(FB); };
+    const sc = document.createElement('script'); sc.async = true; sc.defer = true; sc.crossOrigin = 'anonymous';
+    sc.src = 'https://connect.facebook.net/en_US/sdk.js'; sc.onerror = () => { _fbSdk = null; reject(); };
+    document.body.appendChild(sc);
+  });
+  return _fbSdk;
+}
+function fbReady(msg){
+  if (msg.type !== 'video' || !S._fb || msg.id !== S._fb.id) return;
+  const p = msg.instance; S._fb.player = p;
+  p.subscribe('finishedPlaying', () => { const e = document.querySelector('#modalHost .fbend'); if (e) e.hidden = false; try { p.pause(); } catch(_){} });
+  p.subscribe('startedPlaying', () => { const e = document.querySelector('#modalHost .fbend'); if (e) e.hidden = true; });
+}
+function fbIframe(link, w, h){
+  return `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(link)}&show_text=false&autoplay=true&width=${w}&height=${h}" width="${w}" height="${h}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen scrolling="no"></iframe>`;
+}
+function mountFbVideo(id, link, w, h){
+  S._fb = { id, player:null };
+  const fallback = () => { const el = document.getElementById(id); if (el && !el.querySelector('iframe')) el.outerHTML = fbIframe(link, w, h); };
+  const t = setTimeout(fallback, 6000);
+  fbSdk().then(F => { const el = document.getElementById(id); if (el) F.XFBML.parse(el.parentNode); }).catch(() => { clearTimeout(t); fallback(); });
+}
 function openItem(x){
   if (!x) return;
   if (x.type==='article') {
@@ -977,12 +1006,14 @@ function openItem(x){
   const ttid = !src && tiktokId(x.link), ytid = !src && youtubeId(x.link), fbv = !src && fbVideo(x.link);
   let fbw = 0, fbh = 0;
   if (fbv) { fbh = Math.min(Math.round(innerHeight*0.86), 900); fbw = Math.min(Math.round(fbh*9/16), innerWidth - (innerWidth<=560?0:40)); fbh = Math.round(fbw*16/9); }
-  const player = fbv ? `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(x.link)}&show_text=false&autoplay=true&width=${fbw}&height=${fbh}" width="${fbw}" height="${fbh}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen scrolling="no"></iframe>`
+  const fbid = 'fbv' + Date.now();
+  const player = fbv ? `<div class="fbstage" style="width:${fbw}px;height:${fbh}px"><div class="fb-video" id="${fbid}" data-href="${esc(x.link)}" data-width="${fbw}" data-show-text="false" data-autoplay="true" data-allowfullscreen="true"></div>`
+      + `<div class="fbend" hidden>${x.posterUrl?`<img src="${esc(x.posterUrl)}" alt="">`:''}<button class="btn gold" data-act="fbreplay">${ic('play')}Watch again</button></div></div>`
     : ttid ? `<div style="background:#000;padding:12px 0"><div class="embedtt"><iframe src="https://www.tiktok.com/embed/v2/${ttid}" allow="encrypted-media; fullscreen" allowfullscreen></iframe></div></div>`
     : ytid ? `<div class="embed169"><iframe src="https://www.youtube.com/embed/${ytid}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
     : src ? `<div class="${vert?'vert':''}" style="background:#000"><video src="${src}" ${x.posterUrl?`poster="${esc(x.posterUrl)}"`:''} controls playsinline autoplay></video></div>`
     : `<div class="thumb" style="aspect-ratio:${vert?'9/12':'16/9'}"><img src="${thumbOf(x, vert?'tall':'')}" alt=""><div style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px"><div><div class="play" style="position:static;transform:none;margin:0 auto 12px">${ic('play')}</div>${x.link?`<a class="btn gold" href="${esc(x.link)}" target="_blank" rel="noopener">Watch now ${ic('ext')}</a>`:`<div class="small" style="background:rgba(0,0,0,.35);padding:8px 14px;border-radius:10px">${x.sample?'Sample video — the church can upload the real recording from Admin':'Video coming soon'}</div>`}</div></div></div>`;
-  if (fbv) { openModal(player, 'fbbox'); return; }
+  if (fbv) { openModal(player, 'fbbox'); mountFbVideo(fbid, x.link, fbw, fbh); return; }
   if (fbv || ttid || ytid || src) { openModal(player, vert?'':'wide'); return; }
   openModal(`${player}<div class="pad" style="padding:22px 26px 28px">${x.series?`<span class="tag">${esc(x.series)}</span>`:''}<h2 style="margin:8px 0 4px">${esc(x.title)}</h2><div class="small muted">${esc(x.speaker||'')}${x.date?' · '+fmtDate(x.date):''}${x.duration?' · '+esc(x.duration):''}</div>
     ${x.scripture?`<div style="margin-top:10px;color:var(--gold);font-weight:600" class="small">${esc(x.scripture)}</div>`:''}${x.desc?`<p style="color:var(--ink2)">${esc(x.desc)}</p>`:''}
@@ -1200,7 +1231,8 @@ document.addEventListener('click', async e => {
   switch (a) {
     case 'go': go(el.dataset.r); break;
     case 'more': openModal(`<div class="pad" style="padding-bottom:0"><h3>Menu</h3></div><div class="sheetgrid">${NAV.filter(n=>!n.g).concat([{id:'admin',label:S.canEdit?'Admin':'Admin sign-in',icon:'cog'}]).map(n=>`<a class="tile" href="#${n.id}"><span class="ic">${ic(n.icon)}</span>${n.label}</a>`).join('')}</div>`); break;
-    case 'bg': case 'close': closeModal(); S._lb = null; break;
+    case 'fbreplay': if (S._fb && S._fb.player) { const fe = document.querySelector('#modalHost .fbend'); if (fe) fe.hidden = true; S._fb.player.seek(0); S._fb.player.play(); } break;
+    case 'bg': case 'close': closeModal(); S._lb = null; S._fb = null; break;
     case 'open': openItem(findItem(id)); break;
     case 'play': playAudio(findItem(id)); break;
     case 'stopaudio': document.getElementById('playerHost').innerHTML=''; S.playing=null; render(); break;
