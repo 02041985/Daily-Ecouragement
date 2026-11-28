@@ -528,7 +528,8 @@ const thumbOf = (x, kind) => x.posterUrl ? x.posterUrl : (x.type==='photo' && x.
 
 function allItems(){
   const hide = S.settings.hideSamples;
-  return [...S.dbItems, ...(hide ? [] : SAMPLE.filter(x => !['prayer','testimony'].includes(x.type)))];
+  // Sample short videos are never shown — the church has its own shorts
+  return [...S.dbItems, ...(hide ? [] : SAMPLE.filter(x => !['prayer','testimony','short'].includes(x.type)))];
 }
 const itemsOf = t => allItems().filter(x => x.type === t).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
 function testimoniesAll(){
