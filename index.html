@@ -979,7 +979,11 @@ function fbSdk(){
 function fbReady(msg){
   if (msg.type !== 'video' || !S._fb || msg.id !== S._fb.id) return;
   const p = msg.instance; S._fb.player = p;
-  p.subscribe('finishedPlaying', () => { const e = document.querySelector('#modalHost .fbend'); if (e) e.hidden = false; try { p.pause(); } catch(_){} });
+  p.subscribe('finishedPlaying', () => {
+    const e = document.querySelector('#modalHost .fbend'); if (e) e.hidden = false; try { p.pause(); } catch(_){}
+    // If the video was maximised, Facebook's player covers everything — leave full screen so our cover shows
+    try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch(_){}
+  });
   p.subscribe('startedPlaying', () => { const e = document.querySelector('#modalHost .fbend'); if (e) e.hidden = true; });
 }
 function fbIframe(link, w, h){
