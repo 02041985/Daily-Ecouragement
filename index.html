@@ -996,6 +996,41 @@ function mountFbVideo(id, link, w, h){
   const t = setTimeout(fallback, 6000);
   fbSdk().then(F => { const el = document.getElementById(id); if (el) F.XFBML.parse(el.parentNode); }).catch(() => { clearTimeout(t); fallback(); });
 }
+// YouTube player via the IFrame API, so we know when the video ends
+let _ytApi = null;
+function ytApi(){
+  if (window.YT && YT.Player) return Promise.resolve(window.YT);
+  if (_ytApi) return _ytApi;
+  _ytApi = new Promise((resolve, reject) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { try { prev && prev(); } catch(_){} resolve(window.YT); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+    sc.onerror = () => { _ytApi = null; reject(); };
+    document.head.appendChild(sc);
+  });
+  return _ytApi;
+}
+const YT_VARS = { autoplay:1, rel:0, playsinline:1, iv_load_policy:3, modestbranding:1, fs:1, controls:1, disablekb:0 };
+function ytIframe(id, w, h){
+  const q = new URLSearchParams({...YT_VARS, origin: location.origin}).toString();
+  return `<iframe src="https://www.youtube-nocookie.com/embed/${id}?${q}" width="${w}" height="${h}" style="border:0;display:block" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+}
+function ytEnd(show){
+  const e = document.querySelector('#modalHost .fbend'); if (e) e.hidden = !show;
+  if (show) { try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch(_){} }
+}
+function mountYtVideo(elId, id, w, h){
+  S._yt = { id: elId, player: null };
+  const fallback = () => { const el = document.getElementById(elId); if (el && el.tagName !== 'IFRAME') el.outerHTML = ytIframe(id, w, h); };
+  const t = setTimeout(fallback, 6000);
+  ytApi().then(Y => {
+    const el = document.getElementById(elId); if (!el || !S._yt || S._yt.id !== elId) return;
+    clearTimeout(t);
+    S._yt.player = new Y.Player(elId, { videoId: id, width: w, height: h, host: 'https://www.youtube-nocookie.com',
+      playerVars: {...YT_VARS, origin: location.origin},
+      events: { onStateChange: ev => { if (ev.data === 0) ytEnd(true); else if (ev.data === 1) ytEnd(false); } } });
+  }).catch(() => { clearTimeout(t); fallback(); });
+}
 function openItem(x){
   if (!x) return;
   if (x.type==='article') {
@@ -1018,6 +1053,17 @@ function openItem(x){
     : ytid ? `<div class="embed169"><iframe src="https://www.youtube.com/embed/${ytid}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
     : src ? `<div class="${vert?'vert':''}" style="background:#000"><video src="${src}" ${x.posterUrl?`poster="${esc(x.posterUrl)}"`:''} controls playsinline autoplay></video></div>`
     : `<div class="thumb" style="aspect-ratio:${vert?'9/12':'16/9'}"><img src="${thumbOf(x, vert?'tall':'')}" alt=""><div style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px"><div><div class="play" style="position:static;transform:none;margin:0 auto 12px">${ic('play')}</div>${x.link?`<a class="btn gold" href="${esc(x.link)}" target="_blank" rel="noopener">Watch now ${ic('ext')}</a>`:`<div class="small" style="background:rgba(0,0,0,.35);padding:8px 14px;border-radius:10px">${x.sample?'Sample video — the church can upload the real recording from Admin':'Video coming soon'}</div>`}</div></div></div>`;
+  if (ytid) {
+    // Clean YouTube player: video only, no related-video end screen (covered by our own cover + Watch again)
+    let w, hh;
+    if (vert) { hh = Math.min(Math.round(innerHeight*0.86), 900); w = Math.min(Math.round(hh*9/16), innerWidth - (innerWidth<=560?0:40)); hh = Math.round(w*16/9); }
+    else { w = Math.min(1000, innerWidth - (innerWidth<=560?0:40)); hh = Math.round(w*9/16); if (hh > innerHeight*0.86) { hh = Math.round(innerHeight*0.86); w = Math.round(hh*16/9); } }
+    const elId = 'yt' + Date.now();
+    openModal(`<div class="fbstage" style="width:${w}px;height:${hh}px"><div id="${elId}"></div>`
+      + `<div class="fbend" hidden>${x.posterUrl?`<img src="${esc(x.posterUrl)}" alt="">`:''}<button class="btn gold" data-act="ytreplay">${ic('play')}Watch again</button></div></div>`, 'fbbox');
+    mountYtVideo(elId, ytid, w, hh);
+    return;
+  }
   if (fbv) { openModal(player, 'fbbox'); mountFbVideo(fbid, x.link, fbw, fbh); return; }
   if (fbv || ttid || ytid || src) { openModal(player, vert?'':'wide'); return; }
   openModal(`${player}<div class="pad" style="padding:22px 26px 28px">${x.series?`<span class="tag">${esc(x.series)}</span>`:''}<h2 style="margin:8px 0 4px">${esc(x.title)}</h2><div class="small muted">${esc(x.speaker||'')}${x.date?' · '+fmtDate(x.date):''}${x.duration?' · '+esc(x.duration):''}</div>
@@ -1236,8 +1282,9 @@ document.addEventListener('click', async e => {
   switch (a) {
     case 'go': go(el.dataset.r); break;
     case 'more': openModal(`<div class="pad" style="padding-bottom:0"><h3>Menu</h3></div><div class="sheetgrid">${NAV.filter(n=>!n.g).concat([{id:'admin',label:S.canEdit?'Admin':'Admin sign-in',icon:'cog'}]).map(n=>`<a class="tile" href="#${n.id}"><span class="ic">${ic(n.icon)}</span>${n.label}</a>`).join('')}</div>`); break;
+    case 'ytreplay': if (S._yt && S._yt.player) { ytEnd(false); try { S._yt.player.seekTo(0, true); S._yt.player.playVideo(); } catch(_){} } break;
     case 'fbreplay': if (S._fb && S._fb.player) { const fe = document.querySelector('#modalHost .fbend'); if (fe) fe.hidden = true; S._fb.player.seek(0); S._fb.player.play(); } break;
-    case 'bg': case 'close': closeModal(); S._lb = null; S._fb = null; break;
+    case 'bg': case 'close': closeModal(); S._lb = null; S._fb = null; S._yt = null; break;
     case 'open': openItem(findItem(id)); break;
     case 'play': playAudio(findItem(id)); break;
     case 'stopaudio': document.getElementById('playerHost').innerHTML=''; S.playing=null; render(); break;
