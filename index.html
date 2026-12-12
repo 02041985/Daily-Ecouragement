@@ -1147,7 +1147,7 @@ const SUPABASE_KEY = 'sb_publishable_vFEZkCwkZXbLn8zO6_jzBw_9bJqRAOU';
 const BUCKET = 'de-media';
 S.sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 S.admins = []; S.session = null;
-const publicUrl = path => path ? S.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : '';
+const publicUrl = path => !path ? '' : /^(https?:)?\/\//.test(path) || path.startsWith('/') ? path : S.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 function rowToItem(r){
   return {...r, desc:r.description, date:r.date || String(r.created_at||'').slice(0,10), day:r.day,
     assetId:r.media_path || null, assetUrl:publicUrl(r.media_path), posterUrl:publicUrl(r.poster_path), createdAt:Date.parse(r.created_at)};
