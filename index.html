@@ -113,7 +113,9 @@ textarea.input{min-height:110px;resize:vertical}
 
 /* Hero */
 .hero{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:40px;min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--ink)}
-.hero .bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.95}
+.hero .bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% center;opacity:.95}
+.hero .shade{position:absolute!important;inset:0;background:linear-gradient(90deg,rgba(20,8,4,.72) 0%,rgba(20,8,4,.45) 40%,rgba(20,8,4,0) 70%),linear-gradient(0deg,rgba(20,8,4,.35),rgba(20,8,4,0) 50%)}
+@media (max-width:560px){.hero .shade{background:linear-gradient(0deg,rgba(20,8,4,.8) 0%,rgba(20,8,4,.5) 55%,rgba(20,8,4,.15) 100%)}}
 .hero>*:not(.bgart){position:relative}
 .hero h1{font-size:2.8rem;max-width:620px}
 .hero p{max-width:560px;opacity:.88;margin:10px 0 20px}
@@ -649,7 +651,7 @@ V.home = () => {
   const latest = sermons[0];
   const tiles = [['watch','Sermons','video'],['watch','Short Videos','short','short'],['listen','Audio','audio'],['read','Articles','book'],['gallery','Gallery','photo'],['prayer','Prayer','pray'],['testimonies','Testimonies','star'],['programs','Programmes','list'],['calendar','Calendar','cal'],['about','Biography','user']];
   return `
-  <section class="hero"><img class="bgart" src="${art('hero-'+st.name, 1200, 520)}" alt="">
+  <section class="hero"><img class="bgart" src="hero-bg.jpg" alt=""><div class="shade"></div>
     ${st.liveUrl ? `<a class="livebtn" href="${esc(st.liveUrl)}" target="_blank" rel="noopener"><span class="pulse"></span>WATCH LIVE<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.8 3.1z"/></svg></a>` : ''}
     ${ns ? `<div class="nextsvc"><span class="dot"></span>Next: ${esc(ns.label)} · ${ns.day} ${esc(ns.time)}</div>` : ''}
     <h1>Welcome to ${esc(st.name)}</h1>
