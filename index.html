@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@1,800&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#1b2140; --ink2:#3a4266; --muted:#6b7090; --line:#e8e2d6;
@@ -114,15 +114,29 @@ textarea.input{min-height:110px;resize:vertical}
 /* Hero */
 .hero{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:40px;min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--ink)}
 .curevent{overflow:hidden}
-.curevent .evart{position:relative;display:block;line-height:0}
-.curevent .evart img{width:100%;height:auto;display:block}
-.curevent .daynum{position:absolute;left:78.03%;top:38.79%;width:13.07%;height:15.85%;background:url(events/shamwari-days.png) no-repeat;background-size:100% 1500%;transform-origin:30% 60%}
-.curevent .daynum.pop{animation:daypop .55s cubic-bezier(.2,1.6,.4,1)}
-.curevent .daynum.final{animation:dayglow 1.2s ease-in-out infinite alternate}
-@keyframes daypop{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
-@keyframes dayglow{from{filter:drop-shadow(0 0 0 rgba(255,220,120,0))}to{filter:drop-shadow(0 0 10px rgba(255,230,140,.95))}}
+.curevent .evart{position:relative;display:block;line-height:0;container-type:inline-size;overflow:hidden;background:#150d2e}
+.curevent .evart>img.evbg{width:100%;height:auto;display:block}
+.ev-el{position:absolute;line-height:1;will-change:transform,opacity}
+.ev-el img{width:100%;height:auto;display:block}
+.ev-title{left:51.1%;width:47.8%;text-align:center;font-family:Poppins,'Arial Black',sans-serif;font-style:italic;font-weight:800;font-size:8.3cqw;letter-spacing:-.15cqw;white-space:nowrap;filter:drop-shadow(0 .35cqw .15cqw rgba(10,4,30,.85))}
+.ev-title .ch{display:inline-block;white-space:pre}
+.ev-t1{top:.8%}.ev-t2{top:12.4%;font-size:8.4cqw}
+.ev-t1 .ch{background:linear-gradient(180deg,#fff 0%,#f1f2f6 45%,#b9bcc8 75%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ev-t2 .ch,.ev-gold{background:linear-gradient(180deg,#fff6b5 0%,#ffd43b 40%,#f2a20c 75%,#ffd95a 100%);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.ev-ribbon{left:55.4%;top:26.64%;width:43.09%}
+.ev-badge{left:56.82%;top:36.26%;width:43.18%}
+.ev-badge .daynum{position:absolute;left:49.12%;top:12.5%;width:30.26%;height:78.33%;background:url(events/shamwari-days.png) no-repeat;background-size:100% 1500%;transform-origin:30% 60%}
+.ev-line{left:57.6%;width:39.5%;text-align:center;font-family:Anton,Impact,sans-serif;font-size:4.45cqw;letter-spacing:.04cqw;color:#fff;white-space:nowrap;filter:drop-shadow(0 .3cqw .12cqw rgba(10,4,30,.9))}
+.ev-line .w{display:inline-block;transform:skewX(-10deg);margin:0 .32cqw}
+.ev-line .w.big{font-size:1.12em}
+.ev-s1{top:59.2%}.ev-s2{top:69.4%}
+.ev-swoosh{height:.45cqw;border-radius:50%;background:linear-gradient(90deg,rgba(255,200,60,0),#ffd75a 20%,#fff3b0 50%,#f3a512 80%,rgba(255,200,60,0));transform-origin:left center;filter:drop-shadow(0 0 .6cqw rgba(255,200,80,.8))}
+.ev-sw1{left:60%;top:67.4%;width:37%}.ev-sw2{left:59%;top:78.2%;width:39%}
+.ev-pill{left:62.5%;top:78.42%;width:31.25%}
+.ev-miss{left:59.2%;width:39.5%;top:89.6%;text-align:center;font-family:Poppins,'Arial Black',sans-serif;font-style:italic;font-weight:800;font-size:3.7cqw;color:#fff;white-space:nowrap;filter:drop-shadow(0 .25cqw .1cqw rgba(10,4,30,.9))}
+.ev-miss .ch{display:inline-block;white-space:pre}
+.ev-spark{position:absolute;width:.7cqw;height:.7cqw;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffe9a8 35%,rgba(255,210,90,0) 70%);pointer-events:none;opacity:0}
 .curevent .evbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px}
-@media (prefers-reduced-motion:reduce){.curevent .daynum.pop,.curevent .daynum.final{animation:none}}
 .hero .bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% center;opacity:.95}
 .hero .shade{position:absolute!important;inset:0;background:linear-gradient(90deg,rgba(20,8,4,.72) 0%,rgba(20,8,4,.45) 40%,rgba(20,8,4,0) 70%),linear-gradient(0deg,rgba(20,8,4,.35),rgba(20,8,4,0) 50%)}
 @media (max-width:560px){.hero .shade{background:linear-gradient(0deg,rgba(20,8,4,.8) 0%,rgba(20,8,4,.5) 55%,rgba(20,8,4,.15) 100%)}}
@@ -948,25 +962,96 @@ function currentEvent(){
   if (today < e.start || today > '2026-12-16') return '';
   const dayN = Math.min(15, Math.round((Date.parse(today) - Date.parse(e.start))/864e5) + 1);
   const label = today > e.end ? 'Thank you for joining all 15 days' : (dayN===15 ? 'Tonight: Day 15 — final night' : `Tonight: Day ${dayN} of 15`);
+  const chars = (t) => [...t].map(c=>`<span class="ch">${c===' '?' ':esc(c)}</span>`).join('');
   return `<section class="section"><div class="card curevent">
-    <a class="evart" href="${esc(e.zoom)}" target="_blank" rel="noopener" aria-label="${esc(e.title)} — join on Zoom"><img src="events/shamwari-pamabvi.jpg" alt="${esc(e.title)}, Day 1 to Day 15, 11pm CAT"><span class="daynum" data-today="${dayN}"></span></a>
+    <a class="evart" href="${esc(e.zoom)}" target="_blank" rel="noopener" aria-label="${esc(e.title)}, Day 1 to Day 15, 11pm CAT — join on Zoom" data-today="${dayN}">
+      <img class="evbg" src="events/shamwari-bg.jpg" alt="">
+      <div class="ev-el ev-title ev-t1">${chars('Shamwari')}</div>
+      <div class="ev-el ev-title ev-t2">${chars('Pamabvi')}</div>
+      <div class="ev-el ev-ribbon"><img src="events/shamwari-ribbon.png" alt=""></div>
+      <div class="ev-el ev-badge"><img src="events/shamwari-badge.png" alt=""><span class="daynum"></span></div>
+      <div class="ev-el ev-line ev-s1"><span class="w">The</span><span class="w">Spirit</span><span class="w">of</span><span class="w big ev-gold">Prayer</span></div>
+      <div class="ev-el ev-swoosh ev-sw1"></div>
+      <div class="ev-el ev-line ev-s2"><span class="w">The</span><span class="w">Spirit</span><span class="w">of</span><span class="w big ev-gold">Prophecy</span></div>
+      <div class="ev-el ev-swoosh ev-sw2"></div>
+      <div class="ev-el ev-pill"><img src="events/shamwari-pill.png" alt=""></div>
+      <div class="ev-el ev-miss">${chars('Dont miss!')}</div>
+    </a>
     <div class="evbar"><div><div class="eyebrow">Current event · 1–15 December</div><b style="font-family:var(--serif);font-size:1.2rem">${esc(label)}</b><div class="small muted">${esc(e.time)} on Zoom · Meeting ID ${esc(e.meetingId)} · Passcode ${esc(e.passcode)}</div></div>
     <a class="btn gold" href="${esc(e.zoom)}" target="_blank" rel="noopener">Join on Zoom</a></div>
   </div></section>`;
 }
-(function dayCounter(){
-  let n = 1, hold = 0;
+/* 30-second looping animation for the current-event poster */
+function startEventAnim(){
+  const root = document.querySelector('.curevent .evart');
+  if (!root || root.dataset.anim) return;
+  root.dataset.anim = '1';
+  const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
+  const today = +root.dataset.today || 15;
+  const num = $('.daynum');
+  const setDay = (n) => { num.style.backgroundPosition = `0 ${(n-1)/14*100}%`; };
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setInterval(() => {
-    const el = document.querySelector('.curevent .daynum'); if (!el) return;
-    if (reduce) { const t = +el.dataset.today || 15; el.style.backgroundPosition = `0 ${(t-1)/14*100}%`; return; }
-    if (hold > 0) { hold--; return; }
-    el.style.backgroundPosition = `0 ${(n-1)/14*100}%`;
-    el.classList.remove('pop','final'); void el.offsetWidth;
-    el.classList.add(n===15 ? 'final' : 'pop');
-    if (n===15) { n = 1; hold = 3; } else n++;
-  }, 900);
-})();
+  setDay(today);
+  if (reduce) return;
+  const R = (a,b) => a + Math.random()*(b-a), pick = (a) => a[Math.floor(Math.random()*a.length)];
+  const timers = [];
+  const at = (ms, fn) => timers.push(setTimeout(() => { if (!root.isConnected) { timers.forEach(clearTimeout); return; } fn(); }, ms));
+  const anim = (el, frames, opt) => el.animate(frames, {fill:'both', ...opt});
+  const groups = { t1:$$('.ev-t1 .ch'), t2:$$('.ev-t2 .ch'), s1:$$('.ev-s1 .w'), s2:$$('.ev-s2 .w'), miss:$$('.ev-miss .ch') };
+  const blocks = ['.ev-ribbon','.ev-badge','.ev-sw1','.ev-sw2','.ev-pill'].map($);
+  const all = [...groups.t1, ...groups.t2, ...groups.s1, ...groups.s2, ...groups.miss, ...blocks];
+  const hideAll = () => all.forEach(el => anim(el, [{opacity:0}], {duration:1}));
+  // thrown in from a random spot, spinning
+  const throwIn = (els, delay, step, spread=60) => els.forEach((el,i) => anim(el, [
+      {transform:`translate(${R(-spread,spread)}cqw,${R(-45,45)}cqw) rotate(${R(-720,720)}deg) scale(${R(.2,.6)})`, opacity:0},
+      {opacity:1, offset:.35},
+      {transform:'none', opacity:1}], {duration:1000, delay:delay+i*step, easing:'cubic-bezier(.2,1.25,.35,1)'}));
+  const dropIn = (els, delay, step) => els.forEach((el,i) => anim(el, [
+      {transform:'translateY(-40cqw) rotate(-20deg)', opacity:0},
+      {transform:'translateY(1.5cqw) rotate(4deg)', opacity:1, offset:.6},
+      {transform:'translateY(-.8cqw)', offset:.8},
+      {transform:'none', opacity:1}], {duration:900, delay:delay+i*step, easing:'ease-out'}));
+  const throwOut = (els, delay) => els.forEach((el,i) => anim(el, [
+      {transform:'none', opacity:1},
+      {transform:`translate(${R(-80,80)}cqw,${R(-60,60)}cqw) rotate(${R(-900,900)}deg) scale(${R(.2,1.6)})`, opacity:0}],
+      {duration:900, delay:delay+R(0,500), easing:'cubic-bezier(.6,0,.9,.4)'}));
+  const sparkle = (n) => { for (let i=0;i<n;i++){ const sp=document.createElement('span'); sp.className='ev-spark'; sp.style.left=R(54,99)+'%'; sp.style.top=R(2,96)+'%'; root.appendChild(sp);
+      sp.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.6)',offset:.4},{opacity:0,transform:'scale(.2) translateY(-3cqw)'}],{duration:R(900,1800),delay:R(0,900)}).onfinish=()=>sp.remove(); } };
+  const count = (from, to, every, delay) => { for (let n=from;n<=to;n++) at(delay+(n-from)*every, () => { setDay(n); anim(num,[{transform:'scale(.3) rotate(-15deg)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,1.6,.4,1)'}); }); };
+  function cycle(){
+    timers.length = 0;
+    [...all, num, root].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+    hideAll(); setDay(1);
+    at(500,  () => { throwIn(groups.t1, 0, 110, 70); sparkle(10); });
+    at(1700, () => dropIn(groups.t2, 0, 110));
+    at(3000, () => anim($('.ev-ribbon'), [{transform:'translateX(70cqw) rotate(25deg)',opacity:0},{transform:'translateX(-3cqw) rotate(-4deg)',opacity:1,offset:.7},{transform:'none',opacity:1}], {duration:900,easing:'ease-out'}));
+    at(3900, () => { anim($('.ev-badge'), [{transform:'scale(3.2) rotate(-12deg)',opacity:0},{transform:'scale(.92) rotate(2deg)',opacity:1,offset:.6},{transform:'none',opacity:1}], {duration:700,easing:'ease-out'});
+                     at(700, () => anim(root, [{transform:'translate(0,0)'},{transform:'translate(-.6cqw,.4cqw)'},{transform:'translate(.6cqw,-.4cqw)'},{transform:'translate(-.3cqw,.2cqw)'},{transform:'none'}], {duration:350, fill:'none'})); sparkle(8); });
+    count(1, 15, 230, 4600);
+    at(4600+15*230+350, () => { setDay(today); anim(num,[{transform:'scale(2.4)',opacity:0,filter:'drop-shadow(0 0 0 #fff)'},{transform:'scale(.9)',opacity:1,offset:.6},{transform:'none',opacity:1,filter:'drop-shadow(0 0 1.2cqw rgba(255,240,170,1))'}],{duration:700,easing:'ease-out'}); sparkle(10); });
+    at(5200, () => { const d = [[-70,0],[0,-50],[0,50],[70,0]]; groups.s1.forEach((el,i)=>anim(el,[{transform:`translate(${d[i][0]}cqw,${d[i][1]}cqw) rotate(${R(-540,540)}deg)`,opacity:0},{opacity:1,offset:.4},{transform:'none',opacity:1}],{duration:950,delay:i*160,easing:'cubic-bezier(.2,1.3,.35,1)'})); });
+    at(5900, () => anim($('.ev-sw1'), [{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:1}], {duration:700,easing:'ease-out'}));
+    at(6500, () => { const d = [[70,0],[0,50],[0,-50],[-70,0]]; groups.s2.forEach((el,i)=>anim(el,[{transform:`translate(${d[i][0]}cqw,${d[i][1]}cqw) rotate(${R(-540,540)}deg)`,opacity:0},{opacity:1,offset:.4},{transform:'none',opacity:1}],{duration:950,delay:i*160,easing:'cubic-bezier(.2,1.3,.35,1)'})); });
+    at(7200, () => anim($('.ev-sw2'), [{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:1}], {duration:700,easing:'ease-out'}));
+    at(8000, () => anim($('.ev-pill'), [{transform:'translateY(40cqw) scale(.5)',opacity:0},{transform:'translateY(-2.5cqw) scale(1.06)',opacity:1,offset:.55},{transform:'translateY(.8cqw)',offset:.78},{transform:'none',opacity:1}], {duration:1000,easing:'ease-out'}));
+    at(9000, () => groups.miss.forEach((el,i)=>anim(el,[{transform:'scale(0) translateY(-6cqw)',opacity:0},{transform:'scale(1.5)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:500,delay:i*70,easing:'ease-out'})));
+    // idle play: bouncing letters, pulsing time, heartbeat
+    for (let k=0;k<7;k++) at(10500+k*2200, () => {
+      const el = pick([...groups.t1, ...groups.t2]);
+      anim(el, [{transform:'none'},{transform:`translateY(-4cqw) rotate(${pick([-360,360])}deg)`,offset:.5},{transform:'none'}], {duration:800, easing:'ease-in-out', composite:'replace'});
+      anim($('.ev-pill'), [{transform:'none'},{transform:'scale(1.08)'},{transform:'none'}], {duration:600});
+      groups.miss.forEach((m,i)=>anim(m,[{transform:'none'},{transform:'translateY(-1.2cqw)'},{transform:'none'}],{duration:400,delay:i*45}));
+      sparkle(6);
+    });
+    at(13000, () => groups.s1.concat(groups.s2).forEach((el,i)=>anim(el,[{transform:'none'},{transform:'scale(1.15) rotate(-3deg)'},{transform:'none'}],{duration:500,delay:i*90})));
+    at(19000, () => { count(1, today, 120, 0); at(today*120+100, () => anim(num,[{transform:'scale(1.4)'},{transform:'none'}],{duration:400})); });
+    at(22000, () => anim($('.ev-badge'), [{transform:'none'},{transform:'rotate(-3deg) scale(1.04)'},{transform:'rotate(3deg) scale(1.04)'},{transform:'none'}], {duration:700}));
+    // everything gets thrown out, then it starts again
+    at(26000, () => { throwOut([...groups.miss, ...groups.s2, ...groups.s1], 0); throwOut(blocks, 250); throwOut([...groups.t2, ...groups.t1], 450); sparkle(12); });
+    at(30000, () => { if (root.isConnected) cycle(); });
+  }
+  cycle();
+}
 
 function render(){
   renderChrome();
@@ -975,6 +1060,7 @@ function render(){
   if (S.loadNote) document.getElementById('view').insertAdjacentHTML('afterbegin', `<div class="note" style="margin-bottom:16px">${esc(S.loadNote)}</div>`);
   responsiveFix();
   loadTikTok();
+  startEventAnim();
 }
 function responsiveFix(){
   const narrow = window.innerWidth < 760;
