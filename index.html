@@ -113,6 +113,16 @@ textarea.input{min-height:110px;resize:vertical}
 
 /* Hero */
 .hero{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:40px;min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--ink)}
+.curevent{overflow:hidden}
+.curevent .evart{position:relative;display:block;line-height:0}
+.curevent .evart img{width:100%;height:auto;display:block}
+.curevent .daynum{position:absolute;left:78.03%;top:38.79%;width:13.07%;height:15.85%;background:url(events/shamwari-days.png) no-repeat;background-size:100% 1500%;transform-origin:30% 60%}
+.curevent .daynum.pop{animation:daypop .55s cubic-bezier(.2,1.6,.4,1)}
+.curevent .daynum.final{animation:dayglow 1.2s ease-in-out infinite alternate}
+@keyframes daypop{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes dayglow{from{filter:drop-shadow(0 0 0 rgba(255,220,120,0))}to{filter:drop-shadow(0 0 10px rgba(255,230,140,.95))}}
+.curevent .evbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px}
+@media (prefers-reduced-motion:reduce){.curevent .daynum.pop,.curevent .daynum.final{animation:none}}
 .hero .bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% center;opacity:.95}
 .hero .shade{position:absolute!important;inset:0;background:linear-gradient(90deg,rgba(20,8,4,.72) 0%,rgba(20,8,4,.45) 40%,rgba(20,8,4,0) 70%),linear-gradient(0deg,rgba(20,8,4,.35),rgba(20,8,4,0) 50%)}
 @media (max-width:560px){.hero .shade{background:linear-gradient(0deg,rgba(20,8,4,.8) 0%,rgba(20,8,4,.5) 55%,rgba(20,8,4,.15) 100%)}}
@@ -661,7 +671,7 @@ V.home = () => {
       <a class="btn" href="#prayer">${ic('pray')}Request prayer</a>
     </div>
   </section>
-
+${currentEvent()}
   <section class="section"><div class="tiles">${tiles.map(([r,l,i,tab])=>`<a class="tile" href="#${r}" ${tab?`data-act="watchtab" data-tab="short"`:''}><span class="ic">${ic(i)}</span>${l}</a>`).join('')}</div></section>
 
   <section class="section grid g2" style="align-items:start">
@@ -929,6 +939,35 @@ V.admin = () => {
 /* ============================================================
    RENDER
    ============================================================ */
+/* Current event banner: Shamwari Pamabvi, 1–15 Dec 2026, 11pm CAT */
+const CUR_EVENT = {start:'2026-12-01', end:'2026-12-15', title:'Shamwari Pamabvi — Friends in Prayer', time:'11:00 PM CAT', zoom:'https://us06web.zoom.us/j/87611827958?pwd=MG9kdmF3RWlDL2lhTFN0ZG5ZS1dCdz09', meetingId:'876 1182 7958', passcode:'928134'};
+function catDate(){ return new Date(Date.now() + 2*3600e3).toISOString().slice(0,10); }
+function currentEvent(){
+  const e = CUR_EVENT, today = catDate();
+  // stays up until the morning after the last session (it runs until about midnight CAT)
+  if (today < e.start || today > '2026-12-16') return '';
+  const dayN = Math.min(15, Math.round((Date.parse(today) - Date.parse(e.start))/864e5) + 1);
+  const label = today > e.end ? 'Thank you for joining all 15 days' : (dayN===15 ? 'Tonight: Day 15 — final night' : `Tonight: Day ${dayN} of 15`);
+  return `<section class="section"><div class="card curevent">
+    <a class="evart" href="${esc(e.zoom)}" target="_blank" rel="noopener" aria-label="${esc(e.title)} — join on Zoom"><img src="events/shamwari-pamabvi.jpg" alt="${esc(e.title)}, Day 1 to Day 15, 11pm CAT"><span class="daynum" data-today="${dayN}"></span></a>
+    <div class="evbar"><div><div class="eyebrow">Current event · 1–15 December</div><b style="font-family:var(--serif);font-size:1.2rem">${esc(label)}</b><div class="small muted">${esc(e.time)} on Zoom · Meeting ID ${esc(e.meetingId)} · Passcode ${esc(e.passcode)}</div></div>
+    <a class="btn gold" href="${esc(e.zoom)}" target="_blank" rel="noopener">Join on Zoom</a></div>
+  </div></section>`;
+}
+(function dayCounter(){
+  let n = 1, hold = 0;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setInterval(() => {
+    const el = document.querySelector('.curevent .daynum'); if (!el) return;
+    if (reduce) { const t = +el.dataset.today || 15; el.style.backgroundPosition = `0 ${(t-1)/14*100}%`; return; }
+    if (hold > 0) { hold--; return; }
+    el.style.backgroundPosition = `0 ${(n-1)/14*100}%`;
+    el.classList.remove('pop','final'); void el.offsetWidth;
+    el.classList.add(n===15 ? 'final' : 'pop');
+    if (n===15) { n = 1; hold = 3; } else n++;
+  }, 900);
+})();
+
 function render(){
   renderChrome();
   const r = route();
